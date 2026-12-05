@@ -80,3 +80,18 @@ def test_score_samples_does_not_mutate_state():
 def test_empty_forest_score_raises():
     with pytest.raises(ValueError):
         OnlineIsolationForest(n_trees=2, window_size=10, eta=4).score_samples(np.ones((1, 2)))
+
+
+def test_fixed_max_depth_decouples_from_window_and_eta():
+    X = np.random.default_rng(7).normal(size=(300, 2))
+    forest_small = OnlineIsolationForest(n_trees=3, window_size=64, eta=4, seed=6, max_depth=3.0)
+    forest_large = OnlineIsolationForest(n_trees=3, window_size=256, eta=16, seed=6, max_depth=3.0)
+    forest_small.learn_batch(X)
+    forest_large.learn_batch(X)
+    for tree in (*forest_small._trees, *forest_large._trees):
+        assert tree.max_depth == pytest.approx(3.0)
+    # Warmup when n <= eta still keeps depth limit at 0.0
+    warmup_forest = OnlineIsolationForest(n_trees=2, window_size=64, eta=16, seed=6, max_depth=3.0)
+    warmup_forest.learn_batch(X[:10])
+    for tree in warmup_forest._trees:
+        assert tree.max_depth == 0.0

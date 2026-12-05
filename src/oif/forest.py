@@ -13,13 +13,16 @@ class OnlineIsolationForest:
     forest seeds.
     """
 
-    def __init__(self, n_trees=100, window_size=2048, eta=32.0, seed=42):
+    def __init__(self, n_trees=100, window_size=2048, eta=32.0, seed=42, max_depth=None):
         if n_trees < 1 or window_size < 1 or eta <= 0:
             raise ValueError("n_trees, window_size and eta must be positive")
+        if max_depth is not None and (not np.isfinite(max_depth) or max_depth < 0):
+            raise ValueError("max_depth must be finite and non-negative")
         self.n_trees = n_trees
         self.window_size = window_size
         self.eta = eta
         self.seed = seed
+        self.max_depth = None if max_depth is None else float(max_depth)
         self._trees = None
         self._tree_seeds = None
         self._window = deque()
@@ -67,6 +70,8 @@ class OnlineIsolationForest:
 
     def _depth_limit(self, n=None):
         n = len(self._window) if n is None else n
+        if self.max_depth is not None:
+            return 0.0 if n <= self.eta else self.max_depth
         return 0.0 if n <= self.eta else np.log(n / self.eta) / np.log(4.0)
 
     def _set_depth_limit(self):

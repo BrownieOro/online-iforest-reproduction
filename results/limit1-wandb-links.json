@@ -1,0 +1,15 @@
+{
+  "limit1_recovery": {
+    "url": "https://forge.coreweave.com/wandb/24122055-university-of-science-viet-nam-national-univer/intro-ml-oif/runs/073a1bb87b55f322",
+    "run_id": "073a1bb87b55f322",
+    "sha256": "00aaf1af53e41c8bcc5f1937b6a72386309db3fba2218ea09e406cc2e5ad5a36",
+    "n_runs": 120,
+    "s2_swap_oif_d_rec": {
+      "256": 112.0,
+      "512": 224.0,
+      "1024": 384.0,
+      "2048": 896.0
+    },
+    "s2_swap_oif_loglog_slope": 0.9777607578663564
+  }
+}
