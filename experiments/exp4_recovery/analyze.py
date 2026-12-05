@@ -179,6 +179,15 @@ def _fmt_d(d, w):
     return "> 2.5ω (censored)" if d is None else f"{d:g} ({d / w:.2f}ω)"
 
 
+def _rel(path):
+    """Đường dẫn tương đối so với gốc repo (nếu nằm trong repo), dạng POSIX."""
+    path = Path(path).resolve()
+    try:
+        return path.relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def _fmt(x, digits=3):
     """Định dạng số cho bảng Markdown; None → '—'."""
     return "—" if x is None else f"{x:.{digits}f}"
@@ -196,7 +205,7 @@ def write_outputs(rows, summary, out_stem, raw_dir):
     lines = [
         "# Hạn chế 1: độ trễ phục hồi sau drift có kiểm soát",
         "",
-        f"Nguồn: `{Path(raw_dir).as_posix()}` (sinh bởi `experiments/exp4_recovery/run.py`).",
+        f"Nguồn: `{_rel(raw_dir)}` (sinh bởi `experiments/exp4_recovery/run.py`).",
         f"D_rec: j nhỏ nhất có AUC ≥ AUC_ref − {EPS_MAIN} tại j và {N_CONFIRM} điểm kế tiếp; "
         "AUC_ref = trung vị AUC của `oif_reset` (asdIFOR: của chính nó) tại j ∈ [1,5ω; 2,5ω]. "
         "Trung vị qua seed; run kiểm duyệt (không phục hồi trong 2,5ω) tính là +∞.",
