@@ -109,6 +109,39 @@ def plot_delay(summary, scenario, out):
     plt.close(fig)
 
 
+def plot_delay_poster(summary, scenario, out):
+    """Bản cho poster: cột nhóm theo ω, mỗi cột là trung vị D_rec của một mô hình; ghi số trên cột OIF.
+
+    Khổ dẹt ngang, chữ lớn, không tiêu đề (poster đã có dòng tiêu đề riêng).
+    """
+    models = [m for m in ("oif_reset", "oif", "asdifor")
+              if any(k[0] == scenario and k[1] == m for k in summary)]
+    ws = sorted({k[2] for k in summary if k[0] == scenario})
+    labels = {"oif_reset": "OIF khởi tạo lại lúc drift (mốc so sánh)", "oif": "OIF", "asdifor": "asdIFOR"}
+    fig, ax = plt.subplots(figsize=(6.8, 3.2))
+    x = np.arange(len(ws))
+    width = 0.8 / len(models)
+    for i, model in enumerate(models):
+        color = MODEL_STYLE[model][0]
+        vals = [summary[(scenario, model, w)]["d_rec"] for w in ws]
+        if any(v is None for v in vals):
+            raise ValueError(f"censored median for {model}; poster bar chart needs observed delays")
+        bars = ax.bar(x + (i - (len(models) - 1) / 2) * width, vals, width * 0.92, color=color,
+                      label=labels[model], zorder=3)
+        if model == "oif":
+            ax.bar_label(bars, labels=[f"{v:g}" for v in vals], padding=2, fontsize=10, color=TEXT,
+                         fontweight="bold")
+    ax.set_xticks(x, [f"ω = {w}" for w in ws])
+    ax.set_ylabel("Số mẫu để phục hồi", fontsize=11, color=TEXT)
+    ax.legend(frameon=False, fontsize=9.5, loc="upper left", labelcolor=TEXT)
+    _style(ax)
+    ax.grid(False, axis="x")
+    ax.tick_params(labelsize=10.5)
+    fig.tight_layout()
+    fig.savefig(out, dpi=300)
+    plt.close(fig)
+
+
 def main(argv=None):
     """Đọc kết quả thô và ghi các hình vào thư mục --out."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -122,6 +155,9 @@ def main(argv=None):
         plot_auc(runs, scenario, args.out / f"recovery_auc_{scenario}.png")
         plot_delay(summary, scenario, args.out / f"recovery_delay_{scenario}.png")
         print(args.out / f"recovery_auc_{scenario}.png")
+    if any(k[0] == "s2_swap" for k in summary):
+        plot_delay_poster(summary, "s2_swap", args.out / "recovery_delay_s2_swap_poster.png")
+        print(args.out / "recovery_delay_s2_swap_poster.png")
 
 
 if __name__ == "__main__":
