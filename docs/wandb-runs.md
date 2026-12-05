@@ -32,3 +32,8 @@ Các run dùng 10 đặc trưng, 5 seed, 32 cây, cửa sổ 2048; từng run c�
 
 - [Drift33:10run đã kiểm và upload](../results/drift33-f4.md),[manifest](../results/drift33-wandb-links.json).
 - [Sweep cửa sổ:4run đã kiểm và upload](../results/window-sweep-f4-10.md),[manifest](../results/window-wandb-links.json).
+
+## Thực nghiệm kiểm chứng Hạn chế 1 & 2 (Poster)
+
+- **Hạn chế 1 (độ trễ phục hồi sau drift có kiểm soát, 120 run):** [run 073a1bb87b55f322](https://forge.coreweave.com/wandb/24122055-university-of-science-viet-nam-national-univer/intro-ml-oif/runs/073a1bb87b55f322) · [báo cáo](../results/recovery-controlled.md) · [manifest](../results/limit1-wandb-links.json).
+- **Hạn chế 2 (tách ảnh hưởng ω và δ qua 5 seed, 40 run):** [run 9e7457c42e510d2c](https://forge.coreweave.com/wandb/24122055-university-of-science-viet-nam-national-univer/intro-ml-oif/runs/9e7457c42e510d2c) · [báo cáo](../results/limit2-sweep.md) · [manifest](../results/limit2-wandb-links.json).

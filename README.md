@@ -30,7 +30,9 @@ online-iforest-reproduction/
 ├── experiments/                      Code chạy từng thí nghiệm
 │   ├── exp1_stationary/              Thí nghiệm dữ liệu ổn định
 │   ├── exp2_drift/                   Thí nghiệm dữ liệu thay đổi theo thời gian
-│   └── exp3_window/                  Phân tích kích thước cửa sổ
+│   ├── exp3_window/                  Phân tích kích thước cửa sổ
+│   ├── exp4_recovery/                Kiểm chứng Hạn chế 1 (độ trễ phục hồi sau drift)
+│   └── exp5_limit2_sweep/            Kiểm chứng Hạn chế 2 (tách ảnh hưởng ω và δ)
 ├── results/                          Bảng kết quả nhóm tự chạy
 ├── figures/                          Biểu đồ và hình nhóm tự tạo
 └── slides/                           Nội dung trình bày
@@ -130,5 +132,7 @@ Lỗi W&B làm lệnh báo lỗi, nhưng file local vẫn được giữ. Chưa 
 | INSECTS, OIF và baseline, 10 cột, 5 seed | `experiments/exp2_drift/run.py` | [10 run](docs/wandb-runs.md) | ROC-AUC trung vị 0,728223 và 0,785836; score-then-learn |
 | Annthyroid, sklearn offline | `scripts/run_baseline.py` | [run z86dyqji](https://forge.coreweave.com/wandb/24122055-university-of-science-viet-nam-national-univer/intro-ml-oif/runs/z86dyqji) | ROC-AUC 0,821244; holdout ngẫu nhiên |
 | Mammography, sklearn offline | `scripts/run_baseline.py` | [run judihdbh](https://forge.coreweave.com/wandb/24122055-university-of-science-viet-nam-national-univer/intro-ml-oif/runs/judihdbh) | ROC-AUC 0,862427; holdout ngẫu nhiên |
+| Hạn chế 1: phục hồi sau drift có kiểm soát | `experiments/exp4_recovery/run.py` | [run 073a1bb87b55f322](https://forge.coreweave.com/wandb/24122055-university-of-science-viet-nam-national-univer/intro-ml-oif/runs/073a1bb87b55f322) | 120 run; $D_{\text{rec}} \approx 0{,}38\text{–}0{,}44\omega$ (`s2_swap`), độ dốc log–log 0,98 |
+| Hạn chế 2: tách $\omega$ và $\delta$ (INSECTS, 5 seed) | `experiments/exp5_limit2_sweep/run.py` | [run 9e7457c42e510d2c](https://forge.coreweave.com/wandb/24122055-university-of-science-viet-nam-national-univer/intro-ml-oif/runs/9e7457c42e510d2c) | 40 run; trung vị AUC 0,751 → 0,740 → 0,751 → 0,785 ($\delta=3{,}0$) |
 
 Các baseline offline không dùng thay cho kết quả streaming của Phúc. Xem [danh mục W&B](docs/wandb-runs.md), [phân tích INSECTS](results/drift-fixed-10.md) và [slide Trân](slides/phase2-tran.md). Nhánh làm việc tích hợp dựa trên `feat/thi-learning-tests`: `feat/tran-insects`.

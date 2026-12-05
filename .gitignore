@@ -21,6 +21,7 @@ wandb/
 data/raw/
 data/processed/
 results/raw/
+results/*-raw.zip
 *.log
 ~$*
 

@@ -113,48 +113,47 @@ def plot_eta_sweep(rows: list[dict], summary: list[dict], out: Path) -> None:
 
 
 def plot_poster(summary: list[dict], out: Path) -> None:
-    """Hình gọn cho poster: so sánh ω (δ cố định vs phụ thuộc) và η (nếu có)."""
-    has_eta = any(s["group"] == "eta_decoupled" for s in summary)
-    ncols = 2 if has_eta else 1
-    fig, axes = plt.subplots(1, ncols, figsize=(6.8 if ncols == 2 else 5.2, 3.2), squeeze=False)
+    """Hình Cách A cho poster: 1 trục so sánh Sweep cũ 1 seed (δ đổi theo ω) vs Sweep mới 5 seed (δ=3.0, η=32 cố định)."""
+    fig, ax = plt.subplots(figsize=(6.4, 3.3))
 
-    ax0 = axes[0][0]
-    for grp, label, color, marker in (
-        ("omega_coupled", "δ = log₄(ω/η)", C_COUPLED, "s"),
-        ("omega_decoupled", "δ = 3.0 cố định", C_DECOUPLED, "o"),
-    ):
-        sub = [s for s in summary if s["group"] == grp]
-        if not sub:
-            continue
+    # Đường nét đứt: Sweep cũ 1 seed (results/window-sweep-f4-10.csv, δ = log4(ω/η))
+    old_ws = np.array([256, 512, 2048, 8192], dtype=float)
+    old_x = np.log2(old_ws)
+    old_auc = np.array([0.664851, 0.678980, 0.691433, 0.716189])
+    ax.plot(
+        old_x, old_auc,
+        color=C_COUPLED, linestyle="--", marker="s", markersize=6.5, linewidth=2.0,
+        label="Sweep cũ 1 seed (δ = log₄(ω/η))", zorder=3,
+    )
+    for xi, yi in zip(old_x, old_auc):
+        ax.annotate(f"{yi:.3f}", (xi, yi), xytext=(0, -13), textcoords="offset points",
+                    ha="center", fontsize=8.5, color=C_COUPLED, fontweight="bold")
+
+    # Đường liền + vùng Q1–Q3: Sweep mới 5 seed (δ = 3.0, η = 32 cố định)
+    sub = [s for s in summary if s["group"] == "omega_decoupled"]
+    if sub:
         ws = np.array([s["window_size"] for s in sub], dtype=float)
         x = np.log2(ws)
-        means = np.array([s["roc_auc_mean"] for s in sub])
-        mins = np.array([s["roc_auc_min"] for s in sub])
-        maxs = np.array([s["roc_auc_max"] for s in sub])
-        ax0.fill_between(x, mins, maxs, color=color, alpha=0.14, linewidth=0)
-        ax0.plot(x, means, color=color, marker=marker, markersize=6.5, linewidth=2.2, label=label)
-    all_w = sorted({s["window_size"] for s in summary if "omega" in s["group"]})
-    ax0.set_xticks(np.log2(all_w), [str(w) for w in all_w])
-    ax0.set_xlabel("ω (mẫu, η=32)", fontsize=10, color=TEXT)
-    ax0.set_ylabel("ROC-AUC (mean & min–max)", fontsize=10, color=TEXT)
-    ax0.legend(frameon=False, fontsize=8.5, loc="upper left", labelcolor=TEXT)
-    _style(ax0)
+        meds = np.array([s["roc_auc_median"] for s in sub])
+        q1s = np.array([s["roc_auc_q1"] for s in sub])
+        q3s = np.array([s["roc_auc_q3"] for s in sub])
+        ax.fill_between(x, q1s, q3s, color=C_DECOUPLED, alpha=0.18, linewidth=0,
+                        label="Vùng phân vị Q1–Q3 (5 seed)")
+        ax.plot(
+            x, meds,
+            color=C_DECOUPLED, linestyle="-", marker="o", markersize=7.0, linewidth=2.5,
+            label="Sweep mới 5 seed (δ = 3.0, η = 32 cố định)", zorder=4,
+        )
+        for xi, yi in zip(x, meds):
+            ax.annotate(f"{yi:.3f}", (xi, yi), xytext=(0, 8), textcoords="offset points",
+                        ha="center", fontsize=8.8, color=C_DECOUPLED, fontweight="bold")
 
-    if has_eta:
-        ax1 = axes[0][1]
-        sub = [s for s in summary if s["group"] == "eta_decoupled"]
-        etas = np.array([s["eta"] for s in sub], dtype=float)
-        x = np.log2(etas)
-        means = np.array([s["roc_auc_mean"] for s in sub])
-        mins = np.array([s["roc_auc_min"] for s in sub])
-        maxs = np.array([s["roc_auc_max"] for s in sub])
-        ax1.fill_between(x, mins, maxs, color=C_ETA, alpha=0.15, linewidth=0)
-        ax1.plot(x, means, color=C_ETA, marker="o", markersize=6.5, linewidth=2.2, label="ω=2048, δ=3.0")
-        ax1.set_xticks(x, [f"{int(e)}" for e in etas])
-        ax1.set_xlabel("η (mẫu, ω=2048, δ=3.0)", fontsize=10, color=TEXT)
-        ax1.legend(frameon=False, fontsize=8.5, loc="upper right", labelcolor=TEXT)
-        _style(ax1)
-
+    ax.set_xticks(old_x, ["256", "512", "2.048", "8.192"])
+    ax.set_xlabel("Kích thước cửa sổ ω (mẫu)", fontsize=10, color=TEXT)
+    ax.set_ylabel("ROC-AUC toàn luồng", fontsize=10, color=TEXT)
+    ax.set_ylim(0.63, 0.82)
+    ax.legend(frameon=False, fontsize=8.5, loc="upper left", labelcolor=TEXT)
+    _style(ax)
     fig.tight_layout()
     fig.savefig(out, dpi=300)
     plt.close(fig)
